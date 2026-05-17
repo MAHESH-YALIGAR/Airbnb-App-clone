@@ -7,7 +7,7 @@ const layout = () => {
     return (
 
         <Tabs screenOptions={{
-            headerShown: false,
+            headerShown: true,
             tabBarActiveTintColor: Color.primary
         }}>
             <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ color, size }) => (<Ionicons name="home" size={size} color={color} />) }} />
