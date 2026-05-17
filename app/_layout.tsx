@@ -3,7 +3,7 @@ import React from 'react'
 const _layout = () => {
     return (
         <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="(tab)" options={{ headerShown: false }} />
         </Stack>
     )
 }
