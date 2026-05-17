@@ -1,16 +1,33 @@
 import { ClerkLoaded, ClerkProvider } from '@clerk/expo';
-import { tokenCache } from '@clerk/expo/token-cache';
 import { Stack, useRouter } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+// 1. Create a valid custom tokenCache object for Clerk using SecureStore
+const tokenCache = {
+    async getToken(key) {
+        try {
+            const item = await SecureStore.getItemAsync(key);
+            return item;
+        } catch (error) {
+            console.error("Clerk token fetch error:", error);
+            await SecureStore.deleteItemAsync(key);
+            return null;
+        }
+    },
+    async saveToken(key, value) {
+        try {
+            return await SecureStore.setItemAsync(key, value);
+        } catch (error) {
+            console.error("Clerk token save error:", error);
+        }
+    },
+};
 
-if (!publishableKey) {
-    throw new Error('Missing Publishable Key. Please set EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY in your .env');
-}
+const publishableKey = "pk_test_ZXF1YWwtZG92ZS0xMC5jbGVyay5hY2NvdW50cy5kZXYk";
 
-// 1. Create the navigation layout component
+// 2. Main Stack Navigation Configuration
 const StackLayout = () => {
     const router = useRouter();
 
@@ -58,7 +75,7 @@ const StackLayout = () => {
     );
 };
 
-// 2. Export the globally wrapped component as default
+// 3. Export the globally wrapped application
 export default function RootLayout() {
     return (
         <ClerkProvider tokenCache={tokenCache} publishableKey={publishableKey}>
