@@ -1,37 +1,21 @@
-import { useAuth } from '@clerk/clerk-expo';
-import { Link } from 'expo-router';
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { Button } from 'react-native-elements';
+import { Button } from '@react-navigation/elements'
+import { Link } from 'expo-router'
+import React from 'react'
+import { View, Text } from 'react-native'
+import { useAuth } from '@clerk/clerk-expo'
 
-const Profile = () => {
-    // 1. Destructure the signOut function along with loading/signing states
-    const { isLoaded, isSignedIn, signOut } = useAuth();
-
-    // 2. Prevent UI flickering or crashes while Clerk is initializing
-    if (!isLoaded) {
-        return (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <ActivityIndicator size="large" />
-            </View>
-        );
-    }
-
+const profile = () => {
+    const { signOut, isSignedIn } = useAuth()
     return (
-        <View style={{ flex: 1, padding: 20 }}>
-            {/* 3. Show Login button if user is not signed in */}
+        <View>
+            <Button title="Logout" onPress={() => signOut()} />
             {!isSignedIn && (
-                <Link href="/(modals)/login" asChild>
-                    <Button title="Login" />
+                <Link href={('/(modals)/login')}>
+                    <Text>Login</Text>
                 </Link>
             )}
-
-            {/* 4. Show Logout button with working signOut function if signed in */}
-            {isSignedIn && (
-                <Button title="Logout" onPress={() => signOut()} />
-            )}
         </View>
-    );
-};
+    )
+}
 
-export default Profile;
+export default profile
