@@ -1,21 +1,16 @@
-import { Button } from '@react-navigation/elements'
 import { Link } from 'expo-router'
 import React from 'react'
-import { View, Text } from 'react-native'
-import { useAuth } from '@clerk/clerk-expo'
+import { Text, View } from 'react-native'
 
-const profile = () => {
-    const { signOut, isSignedIn } = useAuth()
+const Profile = () => {
     return (
         <View>
-            <Button title="Logout" onPress={() => signOut()} />
-            {!isSignedIn && (
-                <Link href={('/(modals)/login')}>
-                    <Text>Login</Text>
-                </Link>
-            )}
+            <Text>Profile</Text>
+            <Link href="/(modals)/login">
+                <Text>Login</Text>
+            </Link>
         </View>
     )
 }
 
-export default profile
+export default Profile
