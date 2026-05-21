@@ -4,10 +4,11 @@ import {
     Platform,
     SafeAreaView,
     ScrollView,
+    StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 
 const Login = () => {
@@ -15,35 +16,29 @@ const Login = () => {
   const [password, setPassword] = useState('');
 
   const handleEmailLogin = () => {
-    // Add email auth logic here
     console.log('Logging in with:', email, password);
   };
 
-  const handleSocialLogin = (platform) => {
-    // Add social auth logic here
+  const handleSocialLogin = (platform: string) => {
     console.log(`Logging in with ${platform}`);
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <KeyboardAvoidingView 
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="flex-1"
+        style={styles.flex}
       >
-        <ScrollView 
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-          className="px-6"
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          style={styles.scroll}
         >
-          {/* Header */}
-          <Text className="text-3xl font-bold text-slate-800 text-center mb-8">
-            Welcome Back
-          </Text>
+          <Text style={styles.headerText}>Welcome Back</Text>
 
-          {/* Input Fields */}
-          <View className="space-y-4 mb-4">
+          <View style={styles.inputGroup}>
             <TextInput
-              className="h-14 border border-slate-200 rounded-xl px-4 text-base bg-slate-50 text-slate-900"
+              style={styles.input}
               placeholder="Email"
               placeholderTextColor="#94a3b8"
               value={email}
@@ -52,9 +47,8 @@ const Login = () => {
               autoCapitalize="none"
               autoCorrect={false}
             />
-
             <TextInput
-              className="h-14 border border-slate-200 rounded-xl px-4 text-base bg-slate-50 text-slate-900"
+              style={styles.input}
               placeholder="Password"
               placeholderTextColor="#94a3b8"
               value={password}
@@ -65,66 +59,148 @@ const Login = () => {
             />
           </View>
 
-          {/* Primary Continue Button */}
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={handleEmailLogin}
-            className="bg-blue-600 h-14 rounded-xl justify-center items-center mt-2 active:bg-blue-700"
+            style={[styles.button, styles.primaryButton]}
             activeOpacity={0.8}
           >
-            <Text className="text-white text-base font-semibold">
-              Continue
-            </Text>
+            <Text style={styles.primaryButtonText}>Continue</Text>
           </TouchableOpacity>
 
-          {/* Divider */}
-          <View className="flex-row items-center my-8">
-            <View className="flex-1 h-px bg-slate-200" />
-            <Text className="mx-4 text-slate-400 text-sm font-medium">
-              or continue with
-            </Text>
-            <View className="flex-1 h-px bg-slate-200" />
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or continue with</Text>
+            <View style={styles.dividerLine} />
           </View>
 
-          {/* Social Buttons */}
-          <View className="space-y-3">
-            {/* Google */}
-            <TouchableOpacity 
+          <View style={styles.socialGroup}>
+            <TouchableOpacity
               onPress={() => handleSocialLogin('Google')}
-              className="h-14 rounded-xl justify-center items-center border border-slate-200 bg-white active:bg-slate-50"
+              style={[styles.button, styles.socialButton, styles.googleButton]}
               activeOpacity={0.7}
             >
-              <Text className="text-slate-700 text-base font-medium">
-                Continue with Google
-              </Text>
+              <Text style={styles.socialText}>Continue with Google</Text>
             </TouchableOpacity>
 
-            {/* Apple */}
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => handleSocialLogin('Apple')}
-              className="h-14 rounded-xl justify-center items-center bg-black active:opacity-90"
+              style={[styles.button, styles.socialButton, styles.appleButton]}
               activeOpacity={0.9}
             >
-              <Text className="text-white text-base font-medium">
-                Continue with Apple
-              </Text>
+              <Text style={styles.whiteText}>Continue with Apple</Text>
             </TouchableOpacity>
 
-            {/* Facebook */}
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => handleSocialLogin('Facebook')}
-              className="h-14 rounded-xl justify-center items-center bg-[#1877F2] active:opacity-90"
+              style={[styles.button, styles.socialButton, styles.facebookButton]}
               activeOpacity={0.9}
             >
-              <Text className="text-white text-base font-medium">
-                Continue with Facebook
-              </Text>
+              <Text style={styles.whiteText}>Continue with Facebook</Text>
             </TouchableOpacity>
           </View>
-
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+  },
+  flex: {
+    flex: 1,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  headerText: {
+    fontSize: 30,
+    fontWeight: '700',
+    color: '#0f172a',
+    textAlign: 'center',
+    marginBottom: 32,
+  },
+  inputGroup: {
+    marginBottom: 16,
+  },
+  input: {
+    height: 56,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    backgroundColor: '#f8fafc',
+    color: '#0f172a',
+    fontSize: 16,
+    marginBottom: 16,
+  },
+  button: {
+    height: 56,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  primaryButton: {
+    marginTop: 8,
+    backgroundColor: '#2563eb',
+  },
+  primaryButtonText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 32,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#e2e8f0',
+  },
+  dividerText: {
+    marginHorizontal: 16,
+    color: '#94a3b8',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  socialGroup: {
+    marginBottom: 8,
+  },
+  socialButton: {
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    backgroundColor: '#ffffff',
+  },
+  googleButton: {
+    backgroundColor: '#ffffff',
+  },
+  appleButton: {
+    backgroundColor: '#000000',
+    borderColor: 'transparent',
+  },
+  facebookButton: {
+    backgroundColor: '#1877F2',
+    borderColor: 'transparent',
+  },
+  socialText: {
+    color: '#334155',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  whiteText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+});
 
 export default Login;

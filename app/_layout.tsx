@@ -1,6 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // Main Stack Navigation Configuration
 const StackLayout = () => {
@@ -48,5 +49,9 @@ const StackLayout = () => {
 };
 
 export default function RootLayout() {
-    return <StackLayout />;
+    return (
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <StackLayout />
+        </GestureHandlerRootView>
+    );
 }
