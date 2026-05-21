@@ -1,9 +1,6 @@
-import { View, Text, StyleSheet, ListRenderItem, TouchableOpacity } from 'react-native';
+import { Text, View } from 'react-native';
 // import { defaultStyles } from '@/constants/Styles';
-import { Ionicons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
-import Animated, { FadeInRight, FadeOutLeft } from 'react-native-reanimated';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 // import { BottomSheetFlatList, BottomSheetFlatListMethods } from '@gorhom/bottom-sheet';
 
 
@@ -15,3 +12,19 @@ interface Props{
 }
 
 
+const Listings=({listing,refresh,category}:Props)=>{
+useEffect(()=>{
+  console.log('RELOAD LISTING',listing.length)
+},[category])
+}
+
+
+const Listing = () => {
+  return (
+    <View>
+      <Text>Listing</Text>
+    </View>
+  )
+}
+
+export default Listing
