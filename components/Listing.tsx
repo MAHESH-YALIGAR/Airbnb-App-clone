@@ -1,26 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link } from 'expo-router'; // Added missing import
+import { Link } from 'expo-router';
 import React, { useEffect } from 'react';
 import {
   FlatList,
+  Image,
   ListRenderItem,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
-
-// Define the shape of a single item for TypeScript type safety
-interface ListingItem {
-  id: string;
-  name: string;
-  description: string;
-  xl_picture_url: string;
-  price: number;
-  review_scores_rating: number;
-  room_type: string;
-  category: string;
-}
 
 interface Props {
   listing: any[] | { features?: any[] };
@@ -29,140 +18,258 @@ interface Props {
 }
 
 const Listing = ({ listing = [], refresh, category }: Props) => {
-
-  // 1. Normalize data structure gracefully if it's geojson or standard array
+  // Normalize GeoJSON data
   const normalizedListing = Array.isArray(listing)
-    ? listing
+    ? listing.map((item: any) =>
+        item.properties
+          ? {
+              id: item.properties.id,
+              ...item.properties,
+            }
+          : item
+      )
     : Array.isArray(listing?.features)
-      ? listing.features.map(f => ({ id: f.id, ...f.properties })) // Map properties flat
-      : [];
+    ? listing.features.map((f: any) => ({
+        id: f.properties.id,
+        ...f.properties,
+      }))
+    : [];
 
-  // 2. Filter listings to only show the category selected in the header
-  const categoryLower = (category || '').toString().toLowerCase();
+  const categoryLower = (category || '').toLowerCase();
 
   const matchesCategory = (item: any) => {
     if (!category || categoryLower === '') return true;
 
-    // Special-case 'Trending' to show highly-rated items
     if (categoryLower === 'trending') {
-      const rating = Number(item.review_scores_rating ?? item.review_scores_rating) || 0;
-      return rating >= 90;
+      return Number(item.review_scores_rating || 0) >= 90;
     }
 
-    // Build a searchable string from common fields
-    const fields = [
+    const searchText = [
       item.name,
       item.description,
       item.room_type,
       item.property_type,
-      item.neighborhood,
       item.neighbourhood,
       item.city,
       item.state,
       item.country,
-      Array.isArray(item.amenities) ? item.amenities.join(' ') : item.amenities,
+      Array.isArray(item.amenities)
+        ? item.amenities.join(' ')
+        : item.amenities,
     ]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
 
-    return fields.indexOf(categoryLower) !== -1;
+    return searchText.includes(categoryLower);
   };
 
   const filteredListings = normalizedListing.filter(matchesCategory);
 
   useEffect(() => {
-    console.log('RELOAD LISTING', filteredListings.length, { category, refresh });
-  }, [category, refresh, filteredListings]);
+    console.log('Selected Category:', category);
+    console.log('Total Listings:', normalizedListing.length);
+    console.log('Filtered Listings:', filteredListings.length);
 
-  // 3. Render function for each individual listing item card
-  // Render one listing row for the FlatList
-  const renderRow: ListRenderItem<any> = ({ item }) => (
-    <Link href={`/listing/${item.id}`} asChild>
-      <TouchableOpacity>
-        <Animated.View style={styles.listing} entering={FadeInRight} exiting={FadeOutLeft}>
-          <Animated.Image source={{ uri: item.medium_url }} style={styles.image} />
-          <TouchableOpacity style={{ position: 'absolute', right: 30, top: 30 }}>
-            <Ionicons name="heart-outline" size={24} color="#000" />
-          </TouchableOpacity>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 16, fontFamily: 'mon-sb' }}>{item.name}</Text>
-            <View style={{ flexDirection: 'row', gap: 4 }}>
-              <Ionicons name="star" size={16} />
-              <Text style={{ fontFamily: 'mon-sb' }}>{item.review_scores_rating / 20}</Text>
+    if (normalizedListing.length > 0) {
+      console.log(
+        'First Item:',
+        JSON.stringify(normalizedListing[0], null, 2)
+      );
+    }
+  }, [category, refresh]);
+
+  const renderRow: ListRenderItem<any> = ({ item }) => {
+    const imageUrl =
+      item.medium_url ||
+      item.xl_picture_url ||
+      item.thumbnail_url ||
+      null;
+
+    const rating = item.review_scores_rating
+      ? (Number(item.review_scores_rating) / 20).toFixed(1)
+      : 'N/A';
+
+    const price = item.price ?? 0;
+
+    const name = item.name || 'Listing';
+
+    const roomType = item.room_type || 'Room';
+
+    return (
+      <Link href={`/listing/${item.id}`} asChild>
+        <TouchableOpacity activeOpacity={0.8}>
+          <View style={styles.listing}>
+            <View style={{ position: 'relative' }}>
+              {imageUrl ? (
+                <Image
+                  source={{ uri: imageUrl }}
+                  style={styles.image}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.noImage}>
+                  <Text>No Image</Text>
+                </View>
+              )}
+
+              <TouchableOpacity style={styles.heart}>
+                <Ionicons
+                  name="heart-outline"
+                  size={24}
+                  color="#fff"
+                />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
+              <View style={styles.titleRow}>
+                <Text style={styles.name} numberOfLines={2}>
+                  {name}
+                </Text>
+
+                <View style={styles.ratingRow}>
+                  <Ionicons
+                    name="star"
+                    size={16}
+                    color="#000"
+                  />
+                  <Text style={styles.rating}>{rating}</Text>
+                </View>
+              </View>
+
+              <Text style={styles.roomType}>
+                {roomType}
+              </Text>
+
+              <View style={styles.priceRow}>
+                <Text style={styles.price}>
+                  €{price}
+                </Text>
+
+                <Text style={styles.nightText}>
+                  night
+                </Text>
+              </View>
             </View>
           </View>
-          <Text style={{ fontFamily: 'mon' }}>{item.room_type}</Text>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            <Text style={{ fontFamily: 'mon-sb' }}>€ {item.price}</Text>
-            <Text style={{ fontFamily: 'mon' }}>night</Text>
-          </View>
-        </Animated.View>
-      </TouchableOpacity>
-    </Link>
-  );
+        </TouchableOpacity>
+      </Link>
+    );
+  };
 
   return (
     <View style={styles.container}>
       <FlatList
-        data={filteredListings} // Changed from items to filteredListings
+        data={filteredListings}
         renderItem={renderRow}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={<Text style={styles.info}>{filteredListings.length} homes</Text>}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        keyExtractor={(item) => String(item.id)}
+        ListHeaderComponent={
+          <Text style={styles.info}>
+            {filteredListings.length} homes
+          </Text>
+        }
+        contentContainerStyle={{ paddingBottom: 120 }}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
 };
 
-// 4. Added styling sheet to keep look clean and closely resembling Airbnb
+export default Listing;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
   },
+
   info: {
     textAlign: 'center',
-    fontFamily: 'mon-sb',
     fontSize: 16,
+    fontWeight: '700',
     marginVertical: 10,
-    fontWeight: '700'
   },
-  card: {
-    padding: 16,
-    gap: 10,
-    marginVertical: 8,
+
+  listing: {
+    marginHorizontal: 16,
+    marginVertical: 10,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    overflow: 'hidden',
+
+    elevation: 3,
+
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
   },
+
   image: {
     width: '100%',
     height: 240,
-    borderRadius: 10,
-    backgroundColor: '#fd5c63'
   },
-  heartIcon: {
+
+  noImage: {
+    width: '100%',
+    height: 240,
+    backgroundColor: '#e0e0e0',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  heart: {
     position: 'absolute',
-    right: 30,
-    top: 30,
+    top: 12,
+    right: 12,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    padding: 8,
+    borderRadius: 20,
   },
-  infoRow: {
+
+  titleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center'
+    alignItems: 'flex-start',
   },
+
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
   name: {
+    flex: 1,
     fontSize: 16,
     fontWeight: 'bold',
-    width: '80%'
+    marginRight: 10,
   },
-  rating: {
-    fontSize: 14,
-  },
-  roomType: {
-    color: '#5e5e5e'
-  },
-  price: {
-    fontWeight: 'bold'
-  }
-});
 
-export default Listing;
+  rating: {
+    marginLeft: 4,
+    fontWeight: 'bold',
+  },
+
+  roomType: {
+    color: '#666',
+    marginTop: 4,
+  },
+
+  priceRow: {
+    flexDirection: 'row',
+    marginTop: 8,
+  },
+
+  price: {
+    fontWeight: 'bold',
+  },
+
+  nightText: {
+    marginLeft: 4,
+    color: '#666',
+  },
+});
