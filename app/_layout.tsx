@@ -1,9 +1,11 @@
+import ModalHeaderText from '@/components/ModalHeaderText';
 import { Stack, useRouter } from 'expo-router';
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-
 // Main Stack Navigation Configuration
+import Colors from '@/constants/Color';
+import { Ionicons } from '@expo/vector-icons';
 const StackLayout = () => {
     const router = useRouter();
 
@@ -44,7 +46,32 @@ const StackLayout = () => {
             />
 
             <Stack.Screen name='listing/[id]' options={{ headerTitle: '' }} />
+            <Stack.Screen name='listing/map' options={{ headerTitle: '' }} />
+           
+              <Stack.Screen
+        name="(modals)/booking"
+        options={{
+          presentation: 'transparentModal',
+          animation: 'fade',
+          headerTransparent: true,
+          headerTitle: (props) => <ModalHeaderText />,
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={{
+                backgroundColor: '#fff',
+                borderColor: Colors.grey,
+                borderRadius: 20,
+                borderWidth: 1,
+                padding: 4,
+              }}>
+              <Ionicons name="close-outline" size={22} />
+            </TouchableOpacity>
+          ),
+        }}
+      />
         </Stack>
+        
     );
 };
 

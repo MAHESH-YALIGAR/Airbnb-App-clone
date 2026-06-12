@@ -1,10 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Link } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Colors from '../constants/Color';
 import Listing from './Listing';
-
-
 
 interface ListingsBottomSheetProps {
   listings: any[];
@@ -25,12 +24,22 @@ const ListingsBottomSheet = ({ listings, category }: ListingsBottomSheetProps) =
         <Listing listing={listings} refresh={refresh} category={category} />
       </View>
       <View style={styles.absoluteView}>
-        <TouchableOpacity onPress={onShowMap} style={styles.btn}>
-          <Text style={{ fontFamily: 'mon-sb', color: '#fff' }}>Map</Text>
-          <Ionicons name="map" size={20} style={{ marginLeft: 10 }} color={'#fff'} />
-        </TouchableOpacity>
+        <Link href="/listing/map" asChild>
+          <TouchableOpacity onPress={onShowMap} style={styles.btn}>
+            <Text style={{ fontFamily: 'mon-sb', color: '#fff' }}>
+              Map
+            </Text>
+
+            <Ionicons
+              name="map"
+              size={20}
+              style={{ marginLeft: 10 }}
+              color="#fff"
+            />
+          </TouchableOpacity>
+        </Link>
       </View>
-    </View>
+    </View >
   );
 };
 

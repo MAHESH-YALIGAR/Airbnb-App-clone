@@ -2,15 +2,15 @@ import { Stack } from 'expo-router';
 import React, { useMemo, useState } from 'react'; // Added useMemo import
 import { View } from 'react-native';
 import ExploreHeader from '../../components/ExploreHeader';
-// import Listing from "../../components/Listing";
+import Listing from "@/components/Listing";
 import ListingsBottomSheet from '../../components/ListingsBottomSheet';
 // 1. Import your JSON listing files (Adjust paths if your constants folder is elsewhere)
 import listingsDataGeo from '../../assets/data/airbnb-listings.geo.json';
 import listingsData from '../../assets/data/airbnb-listings.json';
-
+import map from "../listing/map";
 // Uncomment these when you are ready to use your Map and BottomSheet components
 // import ListingsBottomSheet from '../../components/ListingsBottomSheet';
-// import ListingsMap from '../../components/ListingsMap';
+import ListingsMap from '../../components/ListingsMap';
 
 const Page = () => {
   // 2. Safely type-cast and memoize your data to prevent accidental re-runs
@@ -41,12 +41,13 @@ const Page = () => {
 
 
       {/* Uncomment these layouts when you are ready to implement Map and Bottom Sheet views */}
-      {/* 
-      <ListingsMap listings={geoItems} />
-      <ListingsBottomSheet listings={items} category={category} /> 
-      */}
+      
+      {/* <ListingsMap listings={geoItems} /> */}
+      {/* <ListingsBottomSheet listings={items} category={category} />  */}
+     
     </View>
   );
 };
 
 export default Page;
+
